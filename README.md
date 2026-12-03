@@ -34,6 +34,7 @@ HTML · CSS · JavaScript (ES Modules) · SVG · Bootstrap 5 · Chart.js
 - Los terminales **rojos** están sin conectar.
 - Un cable que termina en medio de otro (forma de T) se conecta; dos cables que solo se cruzan (forma de X) no.
 - Un componente no se puede soltar encima de otro: se marca en rojo y vuelve a su lugar.
+- Para simular, elige la pestaña **DC** o **AC** (con su frecuencia) y pulsa **▶ Simular**.
 
 ## Documentación
 
@@ -45,5 +46,5 @@ HTML · CSS · JavaScript (ES Modules) · SVG · Bootstrap 5 · Chart.js
 |---|---|
 | Yilver Silva | Editor visual |
 | _por definir_ | Modelo y netlist |
-| _por definir_ | Motor DC y AC |
+| Javier | Motor DC y AC |
 | _por definir_ | Transitorio y resultados |
