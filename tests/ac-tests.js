@@ -29,9 +29,15 @@ function checkComplex(name, got, re, im) {
   };
 }
 
+/**
+ * Diferencia entre dos ángulos llevada al rango (−180°, 180°]. Así +180° y −180°,
+ * que son el mismo ángulo, dan diferencia 0 en vez de 360.
+ */
+const angleDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
+
 /** Compara un fasor {mag, phase} con el esperado (magnitud ∠ fase°). */
 function checkPhasor(name, got, mag, phase, unit) {
-  const phaseOk = mag === 0 || Math.abs(got.phase - phase) < 0.1;
+  const phaseOk = mag === 0 || Math.abs(angleDiff(got.phase, phase)) < 0.1;
   return {
     name,
     expected: `${mag} ${unit} ∠ ${phase}°`,

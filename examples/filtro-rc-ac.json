@@ -1,0 +1,21 @@
+{
+  "name": "Filtro RC pasa bajos (AC)",
+  "description": "Fuente AC de 10 V con R1 = 1 kΩ y C1 = 1 µF. A f = 159.15 Hz (ω = 1000 rad/s) X_C = R, así que V(C1) = 7.071 V ∠ −45° e I = 7.071 mA ∠ 45°.",
+  "components": [
+    { "id": "VAC1", "type": "VAC", "value": 10, "phase": 0, "x": 100, "y": 200, "rotation": 90 },
+    { "id": "R1",   "type": "R",   "value": 1000,           "x": 200, "y": 120, "rotation": 0 },
+    { "id": "C1",   "type": "C",   "value": 1e-6,           "x": 300, "y": 200, "rotation": 90 },
+    { "id": "GND1", "type": "GND",                          "x": 200, "y": 300, "rotation": 0 }
+  ],
+  "wires": [
+    { "id": "W1", "from": { "x": 100, "y": 160 }, "to": { "x": 100, "y": 120 } },
+    { "id": "W2", "from": { "x": 100, "y": 120 }, "to": { "x": 160, "y": 120 } },
+    { "id": "W3", "from": { "x": 240, "y": 120 }, "to": { "x": 300, "y": 120 } },
+    { "id": "W4", "from": { "x": 300, "y": 120 }, "to": { "x": 300, "y": 160 } },
+    { "id": "W5", "from": { "x": 100, "y": 240 }, "to": { "x": 100, "y": 280 } },
+    { "id": "W6", "from": { "x": 100, "y": 280 }, "to": { "x": 200, "y": 280 } },
+    { "id": "W7", "from": { "x": 200, "y": 280 }, "to": { "x": 300, "y": 280 } },
+    { "id": "W8", "from": { "x": 300, "y": 240 }, "to": { "x": 300, "y": 280 } },
+    { "id": "W9", "from": { "x": 200, "y": 280 }, "to": { "x": 200, "y": 300 } }
+  ]
+}
