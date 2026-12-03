@@ -25,6 +25,17 @@ const snap = (value) => Math.round(value / GRID_SIZE) * GRID_SIZE;
 /** Distancia mínima al borde, para que ningún componente quede fuera del lienzo. */
 const EDGE_MARGIN = HALF_LENGTH;
 
+/**
+ * Si el foco está en un campo de texto (p. ej. la frecuencia AC), se lo quita.
+ * Necesario porque los pointerdown del editor usan preventDefault(), que impide que el
+ * clic mueva el foco: sin esto, el foco se queda en el campo y los atajos (R, Supr,
+ * Ctrl+Z) quedan desactivados sin que el usuario sepa por qué.
+ */
+function releaseTextFocus() {
+  const active = document.activeElement;
+  if (active?.matches?.('input, textarea, select, [contenteditable]')) active.blur();
+}
+
 export class EditorController {
   /**
    * @param {object} deps
@@ -119,6 +130,7 @@ export class EditorController {
 
     svg.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return; // solo botón principal
+      releaseTextFocus();
 
       const terminal = event.target.closest('.terminal');
       const componentEl = event.target.closest('.layer-components .component');
@@ -235,6 +247,7 @@ export class EditorController {
 
       button.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
+        releaseTextFocus();
         this.drag = { mode: 'place', type, target: null, moved: false };
         button.setPointerCapture(event.pointerId);
         event.preventDefault();

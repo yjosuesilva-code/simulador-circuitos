@@ -53,7 +53,7 @@
               </div>
               <button class="btn btn-outline-secondary btn-sm" id="btn-rotate" disabled title="Rotar (R)">⟳ Rotar</button>
               <button class="btn btn-outline-danger btn-sm" id="btn-delete" disabled title="Eliminar (Supr)">✕ Eliminar</button>
-              <button class="btn btn-primary btn-sm" id="btn-simulate-dc" disabled>▶ Simular DC</button>
+              <button class="btn btn-primary btn-sm" id="btn-simulate" disabled>▶ Simular DC</button>
             </div>
           </div>
           <div class="card-body p-0">
@@ -67,11 +67,25 @@
       <section class="col-12 col-lg-4">
         <div class="card shadow-sm h-100">
           <div class="card-header">
-            <ul class="nav nav-tabs card-header-tabs">
-              <li class="nav-item"><button class="nav-link active">DC</button></li>
-              <li class="nav-item"><button class="nav-link disabled" title="Fase 3">AC</button></li>
-              <li class="nav-item"><button class="nav-link disabled" title="Fase 4">Transitorio</button></li>
+            <!-- Pestañas de análisis (ui/analysis-panel.js). P4: habilitar Transitorio. -->
+            <ul class="nav nav-tabs card-header-tabs" id="analysis-tabs" role="tablist">
+              <li class="nav-item"><button class="nav-link active" data-mode="dc" role="tab">DC</button></li>
+              <li class="nav-item"><button class="nav-link" data-mode="ac" role="tab">AC</button></li>
+              <li class="nav-item"><button class="nav-link" data-mode="transient" role="tab" disabled title="Pendiente (P4)">Transitorio</button></li>
             </ul>
+          </div>
+          <!-- Opciones de cada análisis: solo se ve el bloque del modo activo -->
+          <div id="analysis-options">
+            <div data-options="ac" class="px-3 pt-3" hidden>
+              <label for="ac-frequency" class="form-label small fw-semibold mb-1">Frecuencia</label>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control font-monospace" id="ac-frequency" value="60"
+                       inputmode="decimal" aria-describedby="ac-frequency-help">
+                <span class="input-group-text">Hz</span>
+                <div class="invalid-feedback">Escribe un número mayor que 0 (por ejemplo 60 o 1k).</div>
+              </div>
+              <div id="ac-frequency-help" class="form-text">Acepta prefijos: 1k = 1000 Hz.</div>
+            </div>
           </div>
           <div class="card-body" id="results">
             <p class="text-body-secondary mb-0">Pulsa <strong>Simular DC</strong> para ver los resultados.</p>

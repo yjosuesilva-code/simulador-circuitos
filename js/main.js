@@ -4,7 +4,9 @@
  *   Circuit (modelo) ◄──── EditorController ◄──── mouse / teclado
  *        │  onChange           │
  *        │                     └──► CircuitCanvas (dibujo)
- *        └──toModel──► buildNetlist ──► solveDC ──► tabla de resultados
+ *        └──toModel──► buildNetlist ──► ANALYSES[modo] ──► tabla de resultados
+ *                                          ▲
+ *                     AnalysisPanel ───────┘ (pestaña activa + sus opciones)
  *
  * Este archivo solo coordina; no contiene lógica de dibujo ni de cálculo.
  */
@@ -13,23 +15,37 @@ import { CircuitCanvas } from './editor/canvas.js';
 import { EditorController } from './editor/interaction.js';
 import { buildNetlist } from './model/netlist.js';
 import { solveDC } from './solver/dc.js';
-import { renderDCResults, renderError } from './ui/results.js';
+import { solveAC } from './solver/ac.js';
+import { AnalysisPanel, InputError } from './ui/analysis-panel.js';
+import { renderDCResults, renderACResults, renderError } from './ui/results.js';
 
 const EXAMPLE_URL = 'examples/divisor-voltaje.json';
+
+/**
+ * Cada análisis = cómo resolver + cómo mostrar. Agregar uno (P4: transitorio) es agregar
+ * una entrada aquí; simulate() no cambia.
+ */
+const ANALYSES = {
+  dc: { solve: (netlist) => solveDC(netlist), render: renderDCResults },
+  ac: { solve: (netlist, options) => solveAC(netlist, options.frequency), render: renderACResults },
+};
 
 const dom = {
   svg: document.getElementById('circuit-canvas'),
   toolbar: document.getElementById('toolbar'),
   results: document.getElementById('results'),
   circuitName: document.getElementById('circuit-name'),
-  simulateButton: document.getElementById('btn-simulate-dc'),
+  simulateButton: document.getElementById('btn-simulate'),
   rotateButton: document.getElementById('btn-rotate'),
   deleteButton: document.getElementById('btn-delete'),
   undoButton: document.getElementById('btn-undo'),
   redoButton: document.getElementById('btn-redo'),
+  analysisTabs: document.getElementById('analysis-tabs'),
+  analysisOptions: document.getElementById('analysis-options'),
 };
 
-const RESULTS_HINT = '<p class="text-body-secondary mb-0">Pulsa <strong>Simular DC</strong> para ver los resultados.</p>';
+const resultsHint = (label) =>
+  `<p class="text-body-secondary mb-0">Pulsa <strong>Simular ${label}</strong> para ver los resultados.</p>`;
 
 async function loadExample(url) {
   const response = await fetch(url);
@@ -37,13 +53,15 @@ async function loadExample(url) {
   return response.json();
 }
 
-function simulateDC(circuit) {
+/** Ejecuta el análisis de la pestaña activa sobre el circuito actual. */
+function simulate(circuit, panel) {
   try {
+    const analysis = ANALYSES[panel.mode];
+    const options = panel.readOptions();
     const netlist = buildNetlist(circuit.toModel());
-    const result = solveDC(netlist);
-    renderDCResults(dom.results, netlist, result);
+    analysis.render(dom.results, netlist, analysis.solve(netlist, options));
   } catch (error) {
-    console.error(error);
+    if (!(error instanceof InputError)) console.error(error); // un dato mal escrito no es un fallo
     renderError(dom.results, error);
   }
 }
@@ -65,14 +83,28 @@ async function init() {
       circuit, canvas, toolbar: dom.toolbar, onSelectionChange: updateSelectionButtons,
     });
 
+    // Al cambiar de pestaña, los resultados del otro análisis dejan de mostrarse.
+    const panel = new AnalysisPanel({
+      tabs: dom.analysisTabs,
+      options: dom.analysisOptions,
+      onModeChange: (mode, label) => {
+        dom.simulateButton.textContent = `▶ Simular ${label}`;
+        dom.results.innerHTML = resultsHint(label);
+      },
+    });
+
     circuit.onChange(() => {
       // Si el circuito cambia, los resultados mostrados ya no corresponden.
-      dom.results.innerHTML = RESULTS_HINT;
+      dom.results.innerHTML = resultsHint(panel.label);
       dom.undoButton.disabled = !circuit.canUndo;
       dom.redoButton.disabled = !circuit.canRedo;
     });
 
-    dom.simulateButton.addEventListener('click', () => simulateDC(circuit));
+    dom.simulateButton.addEventListener('click', () => simulate(circuit, panel));
+    // Enter en el campo de frecuencia también simula.
+    dom.analysisOptions.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') simulate(circuit, panel);
+    });
     dom.rotateButton.addEventListener('click', () => editor.rotateSelected());
     dom.deleteButton.addEventListener('click', () => editor.deleteSelected());
     dom.undoButton.addEventListener('click', () => editor.undo());

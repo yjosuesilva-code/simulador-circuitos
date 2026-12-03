@@ -64,15 +64,21 @@ simulador-circuitos/
 │   │   └── storage.js           # Guardar/cargar JSON
 │   ├── solver/          (P3)
 │   │   ├── complex.js           # Clase Complex (suma, mult, división, magnitud, fase)
-│   │   ├── linear.js            # Eliminación de Gauss con pivoteo parcial
-│   │   ├── mna.js               # Armado de la matriz MNA (stamps)
+│   │   ├── linear.js            # Eliminación de Gauss con pivoteo parcial (reales)
+│   │   ├── complex-linear.js    # La misma eliminación de Gauss con números complejos
+│   │   ├── mna.js               # Armado de la matriz MNA (stamps, reales)
+│   │   ├── complex-mna.js       # MNA con admitancias complejas (para AC)
 │   │   ├── dc.js                # Análisis DC
 │   │   └── ac.js                # Análisis AC
 │   ├── transient/       (P4)
 │   │   └── transient.js         # Bucle en el tiempo (Euler hacia atrás)
 │   └── ui/
+│       ├── analysis-panel.js    # Pestañas DC/AC/Transitorio y opciones de cada análisis (frecuencia…)
 │       ├── properties.js  (P2)  # Panel para editar valores del componente seleccionado
 │       └── results.js     (P4)  # Tablas de resultados y gráficas Chart.js
+├── tests/
+│   ├── pruebas-ac.html          # Abrir con Live Server: pruebas del motor AC contra cálculos a mano
+│   └── ac-tests.js
 ├── examples/                    # Circuitos JSON con resultado conocido (para pruebas)
 └── docs/
     └── ARQUITECTURA.md
@@ -195,6 +201,15 @@ Así la netlist (P2) nunca tiene que buscar puntos "en medio" de un cable: solo 
 | **P4** | Transitorio y resultados (`js/transient/`, `ui/results.js`) | Curvas RC/RL que coinciden con la solución analítica; tablas y gráficas |
 
 `main.js` e `index.html` se integran entre todos.
+
+### Estado del módulo P3 (motor) — completo
+
+- DC (fase 1) y AC con fasores: clase `Complex`, Gauss complejo, MNA con admitancias `1/R`, `jωC`, `1/(jωL)`.
+- Integrado a la página: pestaña AC con campo de frecuencia (acepta `60`, `1k`…) y botón único **Simular** que ejecuta el análisis de la pestaña activa (`ANALYSES` en `main.js`).
+- Tabla AC: magnitud ∠ fase de nodos y componentes (valores de pico) y potencia activa `P = ½·Re(V·I*)`, cuya suma debe dar 0.
+- 25 pruebas en `tests/pruebas-ac.html` (RC, RL, RLC en resonancia, casos especiales).
+- Decisión: `complex-linear.js` y `complex-mna.js` duplican a propósito la lógica real para no tocar el DC. Si se corrige un error en uno, revisar el otro.
+- Para P4: agregar el transitorio = una pestaña + su bloque `data-options` en `index.html`, un caso en `AnalysisPanel.readOptions()` y una entrada en `ANALYSES`.
 
 ### Estado del módulo P1 (editor) — completo
 
