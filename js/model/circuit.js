@@ -191,6 +191,72 @@ export class Circuit {
     return component;
   }
 
+  addComponent(type, x, y) {
+    this.record();
+    const component = { id: this.nextId(type), type, x, y, rotation: 0 };
+    if (type !== 'GND') component.value = DEFAULT_VALUES[type];
+    this.components.push(component);
+    this.notify();
+    return component;
+  }
+
+  updateValue(id, value) {
+    const component = this.getComponent(id);
+
+    if (!component || component.type === 'GND') {
+      return false;
+    }
+
+    if (!Number.isFinite(value)) {
+      return false;
+    }
+
+    if (['R', 'C', 'L'].includes(component.type) && value <= 0) {
+      return false;
+    }
+
+    if (component.value === value) {
+      return true;
+    }
+
+    this.record();
+    component.value = value;
+    this.notify();
+
+    return true;
+  }
+
+
+  /**
+   * Actualiza el valor de un componente.
+   * Guarda el estado anterior para permitir deshacer y rehacer.
+   */
+  updateValue(id, value) {
+    const component = this.getComponent(id);
+
+    if (!component || component.type === 'GND') {
+      return false;
+    }
+
+    if (!Number.isFinite(value)) {
+      return false;
+    }
+
+    if (['R', 'C', 'L'].includes(component.type) && value <= 0) {
+      return false;
+    }
+
+    if (component.value === value) {
+      return true;
+    }
+
+    this.record();
+    component.value = value;
+    this.notify();
+
+    return true;
+  }
+
   /**
    * Arrastre en 3 etapas: startDrag → dragTo (muchas veces) → endDrag.
    *
