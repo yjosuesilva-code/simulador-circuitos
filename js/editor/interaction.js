@@ -25,6 +25,9 @@ const snap = (value) => Math.round(value / GRID_SIZE) * GRID_SIZE;
 /** Distancia mínima al borde, para que ningún componente quede fuera del lienzo. */
 const EDGE_MARGIN = HALF_LENGTH;
 
+/** Píxeles que puede moverse el dedo en un toque sin que se convierta en arrastre. */
+const TAP_TOLERANCE = 8;
+
 /**
  * Si el foco está en un campo de texto (p. ej. la frecuencia AC), se lo quita.
  * Necesario porque los pointerdown del editor usan preventDefault(), que impide que el
@@ -248,14 +251,20 @@ export class EditorController {
       button.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         releaseTextFocus();
-        this.drag = { mode: 'place', type, target: null, moved: false };
+        this.drag = { mode: 'place', type, target: null, moved: false, startX: event.clientX, startY: event.clientY };
         button.setPointerCapture(event.pointerId);
         event.preventDefault();
       });
 
       button.addEventListener('pointermove', (event) => {
         if (this.drag?.mode !== 'place') return;
-        this.drag.moved = true;
+        // Con el dedo, un toque casi siempre mueve el puntero unos píxeles: solo cuenta
+        // como arrastre si se aleja más de TAP_TOLERANCE; si no, sigue siendo un toque.
+        if (!this.drag.moved) {
+          const distance = Math.hypot(event.clientX - this.drag.startX, event.clientY - this.drag.startY);
+          if (distance <= TAP_TOLERANCE) return;
+          this.drag.moved = true;
+        }
         const point = this.canvas.toSvgPoint(event.clientX, event.clientY);
         if (this.canvas.contains(point)) {
           // La vista previa se muestra donde realmente quedará: el lugar libre más cercano.
