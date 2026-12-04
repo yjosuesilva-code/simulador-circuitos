@@ -42,7 +42,7 @@ export function formatValue(value, unit = '', digits = 4) {
  * @returns {number} NaN si el texto no es válido
  */
 export function parseValue(text) {
-  const match = String(text).trim().match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*([GMkmµunp]?)/i);
+  const match = String(text).trim().match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)\s*([GMkmµunp]?)$/i);
   if (!match) return NaN;
   const [, number, rawPrefix] = match;
   // "M" (mega) y "m" (mili) se distinguen por mayúscula; el resto no.

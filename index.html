@@ -39,6 +39,58 @@
             <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer
           </div>
         </div>
+        
+<div class="card shadow-sm mt-3" id="properties-panel">
+  <div class="card-header fw-semibold">
+    Propiedades
+  </div>
+
+  <div class="card-body">
+    <p id="properties-empty"
+       class="small text-body-secondary mb-0">
+      Selecciona un componente.
+    </p>
+
+    <form id="properties-form" hidden>
+
+      <p class="small mb-2">
+        Componente:
+        <strong id="property-id"></strong>
+      </p>
+
+      <label for="property-value"
+             class="form-label small fw-semibold">
+        Valor
+      </label>
+
+      <div class="input-group input-group-sm">
+        <input type="text"
+               class="form-control"
+               id="property-value"
+               placeholder="Ej. 4.7k">
+
+        <span class="input-group-text"
+              id="property-unit"></span>
+      </div>
+
+      <div class="form-text">
+        Ejemplos: 4.7k, 10u, 100n.
+      </div>
+
+      <button type="submit"
+              class="btn btn-primary btn-sm w-100 mt-3">
+        Aplicar
+      </button>
+
+      <div id="property-message"
+           class="small mt-2"
+           role="status"></div>
+
+    </form>
+  </div>
+</div>
+
+
       </aside>
 
       <!-- Lienzo del circuito -->

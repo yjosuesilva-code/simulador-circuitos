@@ -18,6 +18,7 @@ import { solveDC } from './solver/dc.js';
 import { solveAC } from './solver/ac.js';
 import { AnalysisPanel, InputError } from './ui/analysis-panel.js';
 import { renderDCResults, renderACResults, renderError } from './ui/results.js';
+import { PropertiesPanel } from './ui/properties.js';
 
 const EXAMPLE_URL = 'examples/divisor-voltaje.json';
 
@@ -77,11 +78,23 @@ async function init() {
     const json = await loadExample(EXAMPLE_URL);
     dom.circuitName.textContent = json.name ?? 'Circuito';
 
-    const circuit = new Circuit(json);
-    const canvas = new CircuitCanvas(dom.svg);
-    const editor = new EditorController({
-      circuit, canvas, toolbar: dom.toolbar, onSelectionChange: updateSelectionButtons,
-    });
+    
+const circuit = new Circuit(json);
+const canvas = new CircuitCanvas(dom.svg);
+
+const properties = new PropertiesPanel(circuit);
+
+const editor = new EditorController({
+  circuit,
+  canvas,
+  toolbar: dom.toolbar,
+
+  onSelectionChange: (selection) => {
+    updateSelectionButtons(selection);
+    properties.setSelection(selection);
+  },
+});
+
 
     // Al cambiar de pestaña, los resultados del otro análisis dejan de mostrarse.
     const panel = new AnalysisPanel({
