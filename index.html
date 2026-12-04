@@ -12,6 +12,51 @@
   <nav class="navbar bg-dark" data-bs-theme="dark">
     <div class="container-fluid">
       <span class="navbar-brand mb-0 h1">⚡ Simulador de Circuitos</span>
+
+<div class="d-flex flex-wrap align-items-center gap-2">
+
+  <button type="button"
+          class="btn btn-outline-light btn-sm"
+          id="btn-new" disabled>
+    Nuevo
+  </button>
+
+  <button type="button"
+          class="btn btn-outline-light btn-sm"
+          id="btn-save" disabled>
+    Guardar
+  </button>
+
+  <button type="button"
+          class="btn btn-outline-light btn-sm"
+          id="btn-load" disabled>
+    Cargar
+  </button>
+
+  <input type="file"
+         id="file-input"
+         accept=".json,application/json"
+         hidden>
+
+  <select id="example-select"
+          class="form-select form-select-sm w-auto"
+          aria-label="Seleccionar ejemplo"
+          disabled>
+
+    <option value="">Seleccionar ejemplo</option>
+
+    <option value="examples/divisor-voltaje.json">
+      Divisor de voltaje
+    </option>
+
+    <option value="examples/filtro-rc-ac.json">
+      Filtro RC (AC)
+    </option>
+
+  </select>
+
+</div>
+
       <span class="navbar-text small" id="circuit-name">Cargando…</span>
     </div>
   </nav>

@@ -22,6 +22,11 @@ import { solveAC } from './solver/ac.js';
 import { AnalysisPanel, InputError } from './ui/analysis-panel.js';
 import { renderDCResults, renderACResults, renderError } from './ui/results.js';
 import { PropertiesPanel } from './ui/properties.js';
+import {
+  validateFile,
+  saveCircuit,
+  loadCircuit
+} from './model/storage.js';
 
 const EXAMPLE_URL = 'examples/divisor-voltaje.json';
 
@@ -49,16 +54,32 @@ const dom = {
   redoButton: document.getElementById('btn-redo'),
   analysisTabs: document.getElementById('analysis-tabs'),
   analysisOptions: document.getElementById('analysis-options'),
+  newButton: document.getElementById('btn-new'),
+saveButton: document.getElementById('btn-save'),
+loadButton: document.getElementById('btn-load'),
+fileInput: document.getElementById('file-input'),
+exampleSelect: document.getElementById('example-select'),
+  
 };
 
 const resultsHint = (label) =>
   `<p class="text-body-secondary mb-0">Pulsa <strong>Simular ${label}</strong> para ver los resultados.</p>`;
 
+
 async function loadExample(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`No se pudo cargar ${url} (HTTP ${response.status})`);
-  return response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      `No se pudo cargar ${url} (HTTP ${response.status})`
+    );
+  }
+
+  const data = await response.json();
+
+  return validateFile(data);
 }
+
 
 /** Ejecuta el análisis de la pestaña activa sobre el circuito actual. */
 function simulate(circuit, panel) {
@@ -94,6 +115,106 @@ function updateSelectionButtons(selection) {
   dom.deleteButton.disabled = !selection;
   dom.rotateButton.disabled = selection?.kind !== 'component' || selection.item.type === 'GND';
 }
+
+
+function setupStorage(circuit, editor) {
+
+  function applyCircuit(data) {
+    editor.select(null);
+
+    circuit.replaceCircuit({
+      components: data.components,
+      wires: data.wires
+    });
+
+    dom.circuitName.textContent =
+      data.name ?? 'Mi circuito';
+  }
+
+  function setBusy(busy) {
+    dom.newButton.disabled = busy;
+    dom.saveButton.disabled = busy;
+    dom.loadButton.disabled = busy;
+    dom.exampleSelect.disabled = busy;
+  }
+
+  dom.newButton.addEventListener('click', () => {
+
+    const confirmed = window.confirm(
+      '¿Deseas crear un circuito nuevo?'
+    );
+
+    if (!confirmed) return;
+
+    applyCircuit({
+      name: 'Nuevo circuito',
+      components: [],
+      wires: []
+    });
+  });
+
+  dom.saveButton.addEventListener('click', () => {
+
+    try {
+      saveCircuit(circuit);
+
+    } catch (error) {
+      renderError(dom.results, error);
+    }
+  });
+
+  dom.loadButton.addEventListener('click', () => {
+
+    dom.fileInput.click();
+  });
+
+  dom.fileInput.addEventListener('change', async () => {
+
+    const file = dom.fileInput.files[0];
+
+    if (!file) return;
+
+    setBusy(true);
+
+    try {
+      const data = await loadCircuit(file);
+
+      applyCircuit(data);
+
+    } catch (error) {
+      renderError(dom.results, error);
+
+    } finally {
+      dom.fileInput.value = '';
+      setBusy(false);
+    }
+  });
+
+  dom.exampleSelect.addEventListener('change', async () => {
+
+    const url = dom.exampleSelect.value;
+
+    if (!url) return;
+
+    setBusy(true);
+
+    try {
+      const data = await loadExample(url);
+
+      applyCircuit(data);
+
+    } catch (error) {
+      renderError(dom.results, error);
+
+    } finally {
+      dom.exampleSelect.value = '';
+      setBusy(false);
+    }
+  });
+
+  setBusy(false);
+}
+
 
 async function init() {
   try {
@@ -144,6 +265,8 @@ const editor = new EditorController({
     dom.deleteButton.addEventListener('click', () => editor.deleteSelected());
     dom.undoButton.addEventListener('click', () => editor.undo());
     dom.redoButton.addEventListener('click', () => editor.redo());
+    setupStorage(circuit, editor);
+    
     dom.simulateButton.disabled = false;
   } catch (error) {
     console.error(error);
