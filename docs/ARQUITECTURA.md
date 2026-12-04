@@ -211,15 +211,6 @@ Así la netlist (P2) nunca tiene que buscar puntos "en medio" de un cable: solo 
 - Decisión: `complex-linear.js` y `complex-mna.js` duplican a propósito la lógica real para no tocar el DC. Si se corrige un error en uno, revisar el otro.
 - Para P4: agregar el transitorio = una pestaña + su bloque `data-options` en `index.html`, un caso en `AnalysisPanel.readOptions()` y una entrada en `ANALYSES`.
 
-### Estado del módulo P4 (transitorio y resultados) — completo
-
-- `js/transient/transient.js`: Euler hacia atrás. Cada paso arma un `MnaSystem` con C → `C/Δt` + fuente `(C/Δt)·vPrev` y L → `Δt/L` + fuente `iPrev`, y lo resuelve con `solveLinearSystem` (sin tocar `mna.js` ni `linear.js`).
-- Condiciones iniciales en cero. El instante t = 0 se resuelve con un paso minúsculo (Δt·10⁻⁶) para mostrar el estado justo al encender las fuentes (ej.: en el RC, I(0) = V/R y v_C(0) = 0).
-- Solo fuentes DC: una fuente AC (`VAC`) da un error claro. Límite de 20 000 pasos.
-- Pestaña **Transitorio** con tiempo final y Δt (aceptan prefijos: `5m`, `1u`), gráfica Chart.js (se elige nodo o componente) y tabla con valores inicial y final.
-- Ejemplos: `examples/rc-transitorio.json` y `examples/rl-transitorio.json`. Se cargan con `index.html?ejemplo=rc-transitorio`.
-- 30 pruebas en `tests/pruebas-transitorio.html`: RC y RL contra la fórmula analítica (error máximo ≈ 2 mV / 2 µA con Δt = 1 µs), fuente de corriente, solo resistencias, convergencia de primer orden y entradas inválidas.
-
 ### Estado del módulo P1 (editor) — completo
 
 - Agregar componentes (arrastrar o clic), mover con ajuste a cuadrícula, rotar, eliminar.

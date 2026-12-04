@@ -3,8 +3,8 @@
  *
  * Cada pestaña es un <button data-mode="..."> y cada bloque de opciones un
  * <div data-options="..."> con el mismo modo. Solo se ve el bloque del modo activo.
- * Para agregar un modo nuevo basta con agregar su pestaña, su bloque de opciones en
- * index.html y un caso en readOptions().
+ * Para agregar un modo nuevo (P4: transitorio) basta con agregar su pestaña, su bloque
+ * de opciones en index.html y un caso en readOptions(); este archivo no cambia.
  */
 import { parseValue } from '../model/units.js';
 
@@ -66,33 +66,7 @@ export class AnalysisPanel {
    */
   readOptions() {
     if (this.mode === 'ac') return { frequency: this.readFrequency() };
-    if (this.mode === 'transient') return this.readTransient();
     return {};
-  }
-
-  /**
-   * Tiempo final y paso Δt del transitorio, en segundos. Acepta prefijos: "5m" = 5 ms, "1u" = 1 µs.
-   * (Que no haya demasiados pasos lo valida solveTransient.)
-   */
-  readTransient() {
-    const tFinal = this.readPositive('#tr-tfinal', 'El tiempo final');
-    const dt = this.readPositive('#tr-dt', 'El paso Δt');
-    if (dt > tFinal) {
-      throw new InputError('El paso Δt no puede ser mayor que el tiempo final.');
-    }
-    return { dt, tFinal };
-  }
-
-  /** Lee un número mayor que 0 de un campo de texto (con prefijos) y lo marca en rojo si no lo es. */
-  readPositive(selector, name) {
-    const input = this.options.querySelector(selector);
-    const value = parseValue(input.value);
-    const valid = Number.isFinite(value) && value > 0;
-    input.classList.toggle('is-invalid', !valid);
-    if (!valid) {
-      throw new InputError(`${name} "${input.value}" no es válido. Escribe un número mayor que 0, por ejemplo 5m o 1u.`);
-    }
-    return value;
   }
 
   /** Acepta prefijos: "60", "1k", "2.5k" → Hz. */
