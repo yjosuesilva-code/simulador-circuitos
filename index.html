@@ -38,10 +38,26 @@
          accept=".json,application/json"
          hidden>
 
-  <select id="example-select"
-          class="form-select form-select-sm w-auto"
-          aria-label="Seleccionar ejemplo"
-          disabled>
+ 
+<select id="example-select" class="form-select form-select-sm">
+  <option value="">Seleccionar ejemplo</option>
+
+  <optgroup label="Corriente continua (DC)">
+    <option value="examples/divisor-voltaje.json">Divisor de voltaje</option>
+    <option value="examples/resistencias-serie.json">Resistencias en serie</option>
+    <option value="examples/resistencias-paralelo.json">Resistencias en paralelo</option>
+    <option value="examples/circuito-mixto.json">Circuito mixto</option>
+    <option value="examples/puente-wheatstone.json">Puente de Wheatstone</option>
+  </optgroup>
+
+  <optgroup label="Corriente alterna (AC)">
+    <option value="examples/filtro-rc-ac.json">Filtro RC pasa bajos</option>
+    <option value="examples/filtro-rc-pasa-altos.json">Filtro RC pasa altos</option>
+    <option value="examples/circuito-rl.json">Circuito RL</option>
+    <option value="examples/circuito-rlc.json">Circuito RLC</option>
+  </optgroup>
+</select>
+
 
     <option value="">Seleccionar ejemplo</option>
 

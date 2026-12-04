@@ -117,9 +117,15 @@ export class Circuit {
     const copy = structuredClone(state);
     this.components = copy.components;
     this.wires = copy.wires;
-  }
+  } 
+  
+  replaceCircuit(state) {
+  this.record();
+  this.restore(state);
+  this.dragState = null;
+  this.notify();
+}
 
-  /** Guarda el estado actual antes de modificarlo. Un cambio nuevo invalida lo que se podía rehacer. */
   record(state = this.snapshot()) {
     this.undoStack.push(state);
     if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();

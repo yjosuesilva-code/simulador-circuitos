@@ -117,19 +117,40 @@ function updateSelectionButtons(selection) {
 }
 
 
-function setupStorage(circuit, editor) {
+function setupStorage(circuit, editor, panel) {
 
-  function applyCircuit(data) {
-    editor.select(null);
 
-    circuit.replaceCircuit({
-      components: data.components,
-      wires: data.wires
-    });
+function configureAnalysis(data) {
+  const hasAC = data.components.some(
+    component => component.type === 'VAC'
+  );
 
-    dom.circuitName.textContent =
-      data.name ?? 'Mi circuito';
+  if (hasAC) {
+    panel.setMode('ac');
+
+    const frequencyInput = document.getElementById('ac-frequency');
+
+    frequencyInput.value = '159.15';
+    frequencyInput.classList.remove('is-invalid');
+  } else {
+    panel.setMode('dc');
   }
+}
+
+  
+function applyCircuit(data) {
+  editor.select(null);
+
+  circuit.replaceCircuit({
+    components: data.components,
+    wires: data.wires
+  });
+
+  dom.circuitName.textContent = data.name ?? 'Mi circuito';
+
+  configureAnalysis(data);
+}
+
 
   function setBusy(busy) {
     dom.newButton.disabled = busy;
@@ -265,8 +286,8 @@ const editor = new EditorController({
     dom.deleteButton.addEventListener('click', () => editor.deleteSelected());
     dom.undoButton.addEventListener('click', () => editor.undo());
     dom.redoButton.addEventListener('click', () => editor.redo());
-    setupStorage(circuit, editor);
-    
+    setupStorage(circuit, editor, panel);
+
     dom.simulateButton.disabled = false;
   } catch (error) {
     console.error(error);
