@@ -211,9 +211,9 @@ export class Circuit {
       return false;
     }
 
-    if (['R', 'C', 'L'].includes(component.type) && value <= 0) {
-      return false;
-    }
+    if (value <= 0) {
+  return false;
+}
 
     if (component.value === value) {
       return true;
@@ -231,31 +231,28 @@ export class Circuit {
    * Actualiza el valor de un componente.
    * Guarda el estado anterior para permitir deshacer y rehacer.
    */
-  updateValue(id, value) {
-    const component = this.getComponent(id);
+  
+updateValue(id, value) {
+  const component = this.getComponent(id);
 
-    if (!component || component.type === 'GND') {
-      return false;
-    }
+  if (!component || component.type === 'GND') {
+    return false;
+  }
 
-    if (!Number.isFinite(value)) {
-      return false;
-    }
+  if (!Number.isFinite(value) || value <= 0) {
+    return false;
+  }
 
-    if (['R', 'C', 'L'].includes(component.type) && value <= 0) {
-      return false;
-    }
-
-    if (component.value === value) {
-      return true;
-    }
-
-    this.record();
-    component.value = value;
-    this.notify();
-
+  if (component.value === value) {
     return true;
   }
+
+  this.record();
+  component.value = value;
+  this.notify();
+
+  return true;
+}
 
   /**
    * Arrastre en 3 etapas: startDrag → dragTo (muchas veces) → endDrag.

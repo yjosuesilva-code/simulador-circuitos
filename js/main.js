@@ -13,7 +13,10 @@
 import { Circuit } from './model/circuit.js';
 import { CircuitCanvas } from './editor/canvas.js';
 import { EditorController } from './editor/interaction.js';
-import { buildNetlist } from './model/netlist.js';
+import {
+  validateCircuit,
+  ValidationError
+} from './model/validation.js';
 import { solveDC } from './solver/dc.js';
 import { solveAC } from './solver/ac.js';
 import { AnalysisPanel, InputError } from './ui/analysis-panel.js';
@@ -26,6 +29,9 @@ const EXAMPLE_URL = 'examples/divisor-voltaje.json';
  * Cada análisis = cómo resolver + cómo mostrar. Agregar uno (P4: transitorio) es agregar
  * una entrada aquí; simulate() no cambia.
  */
+
+
+
 const ANALYSES = {
   dc: { solve: (netlist) => solveDC(netlist), render: renderDCResults },
   ac: { solve: (netlist, options) => solveAC(netlist, options.frequency), render: renderACResults },
@@ -58,11 +64,27 @@ async function loadExample(url) {
 function simulate(circuit, panel) {
   try {
     const analysis = ANALYSES[panel.mode];
+
     const options = panel.readOptions();
-    const netlist = buildNetlist(circuit.toModel());
-    analysis.render(dom.results, netlist, analysis.solve(netlist, options));
+
+    const netlist = validateCircuit(
+      circuit.toModel()
+    );
+
+    analysis.render(
+      dom.results,
+      netlist,
+      analysis.solve(netlist, options)
+    );
+
   } catch (error) {
-    if (!(error instanceof InputError)) console.error(error); // un dato mal escrito no es un fallo
+
+    if (!(error instanceof InputError) &&
+        !(error instanceof ValidationError)) {
+
+      console.error(error);
+    }
+
     renderError(dom.results, error);
   }
 }
