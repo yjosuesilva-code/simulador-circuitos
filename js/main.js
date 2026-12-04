@@ -152,6 +152,7 @@ function applyCircuit(data) {
   });
 
   dom.circuitName.textContent = data.name ?? 'Mi circuito';
+  editor.fitView(); // que el circuito cargado se vea completo
 
   configureAnalysis(data);
 }
@@ -291,6 +292,14 @@ const editor = new EditorController({
     dom.deleteButton.addEventListener('click', () => editor.deleteSelected());
     dom.undoButton.addEventListener('click', () => editor.undo());
     dom.redoButton.addEventListener('click', () => editor.redo());
+
+    // Lupa: el botón del medio muestra el % de zoom y, al tocarlo, ajusta la vista al circuito.
+    const zoomLevel = document.getElementById('zoom-level');
+    canvas.onViewChange = (percent) => { zoomLevel.textContent = `${percent} %`; };
+    document.getElementById('btn-zoom-in').addEventListener('click', () => editor.zoomIn());
+    document.getElementById('btn-zoom-out').addEventListener('click', () => editor.zoomOut());
+    document.getElementById('btn-zoom-fit').addEventListener('click', () => editor.fitView());
+    editor.fitView();
     setupStorage(circuit, editor, panel);
 
     dom.simulateButton.disabled = false;
