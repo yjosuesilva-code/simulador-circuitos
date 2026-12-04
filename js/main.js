@@ -19,8 +19,9 @@ import {
 } from './model/validation.js';
 import { solveDC } from './solver/dc.js';
 import { solveAC } from './solver/ac.js';
+import { solveTransient } from './transient/transient.js';
 import { AnalysisPanel, InputError } from './ui/analysis-panel.js';
-import { renderDCResults, renderACResults, renderError } from './ui/results.js';
+import { renderDCResults, renderACResults, renderTransientResults, renderError } from './ui/results.js';
 import { PropertiesPanel } from './ui/properties.js';
 import {
   validateFile,
@@ -28,11 +29,14 @@ import {
   loadCircuit
 } from './model/storage.js';
 
-const EXAMPLE_URL = 'examples/divisor-voltaje.json';
+// Circuito de ejemplo: por defecto el divisor de voltaje. Se puede elegir otro con
+// ?ejemplo=nombre en la dirección (ej.: index.html?ejemplo=rc-transitorio carga examples/rc-transitorio.json).
+const exampleName = new URLSearchParams(location.search).get('ejemplo') ?? 'divisor-voltaje';
+const EXAMPLE_URL = `examples/${encodeURIComponent(exampleName)}.json`;
 
 /**
- * Cada análisis = cómo resolver + cómo mostrar. Agregar uno (P4: transitorio) es agregar
- * una entrada aquí; simulate() no cambia.
+ * Cada análisis = cómo resolver + cómo mostrar. Agregar uno es agregar una entrada aquí;
+ * simulate() no cambia.
  */
 
 
@@ -40,6 +44,7 @@ const EXAMPLE_URL = 'examples/divisor-voltaje.json';
 const ANALYSES = {
   dc: { solve: (netlist) => solveDC(netlist), render: renderDCResults },
   ac: { solve: (netlist, options) => solveAC(netlist, options.frequency), render: renderACResults },
+  transient: { solve: (netlist, options) => solveTransient(netlist, options.dt, options.tFinal), render: renderTransientResults },
 };
 
 const dom = {
