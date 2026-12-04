@@ -1,7 +1,7 @@
 /**
  * Presentación de resultados en tablas (Bootstrap).
  *
- * Resultados DC y AC. Pendiente para P4: transitorio (gráficas).
+ * Resultados DC, AC y transitorio (tabla de valores y gráfica con Chart.js).
  */
 import { formatValue } from '../model/units.js';
 import { Complex } from '../solver/complex.js';
@@ -196,6 +196,133 @@ export function renderACResults(container, netlist, result) {
       La fase se mide respecto a la fuente con fase 0°. Capacitores e inductores tienen P = 0:
       no consumen energía en promedio, solo la almacenan y la devuelven.
     </p>`;
+}
+
+/** Gráfica que se está mostrando. Se destruye antes de crear otra (Chart.js lo exige para reusar el canvas). */
+let currentChart = null;
+
+/**
+ * Resultados del transitorio: una gráfica (Chart.js) donde se elige qué graficar, y una
+ * tabla con el valor inicial y final de cada magnitud.
+ *
+ * @param {HTMLElement} container
+ * @param {{components: Array}} netlist
+ * @param {{time: number[], nodeVoltages: number[][], currents: Object<string, number[]>}} result
+ */
+export function renderTransientResults(container, netlist, result) {
+  currentChart?.destroy();
+  currentChart = null;
+
+  const { time, nodeVoltages, currents } = result;
+  const last = time.length - 1;
+
+  // Todo lo que se puede graficar: el voltaje de cada nodo (menos la tierra) y la corriente de cada componente.
+  const series = [];
+  for (let node = 1; node < nodeVoltages.length; node++) {
+    series.push({ label: `Voltaje del nodo ${node}`, unit: 'V', values: nodeVoltages[node] });
+  }
+  for (const comp of netlist.components) {
+    series.push({ label: `Corriente de ${comp.id}`, unit: 'A', values: currents[comp.id] });
+  }
+
+  // Por defecto, el voltaje del último nodo (en un RC serie es el del capacitor).
+  const defaultIndex = Math.max(0, nodeVoltages.length - 2);
+
+  const options = series
+    .map((s, i) => `<option value="${i}"${i === defaultIndex ? ' selected' : ''}>${escapeHtml(s.label)}</option>`)
+    .join('');
+
+  const rows = series
+    .map((s) => `
+      <tr>
+        <td>${escapeHtml(s.label)}</td>
+        <td class="text-end font-monospace text-nowrap">${formatValue(s.values[0], s.unit)}</td>
+        <td class="text-end font-monospace text-nowrap">${formatValue(s.values[last], s.unit)}</td>
+      </tr>`)
+    .join('');
+
+  const dt = time[1] - time[0];
+  const chartAvailable = typeof Chart !== 'undefined';
+
+  container.innerHTML = `
+    <p class="small text-body-secondary mb-3">
+      Hasta <strong class="font-monospace">${formatValue(time[last], 's')}</strong>
+      en pasos de <strong class="font-monospace">${formatValue(dt, 's')}</strong>
+      (${last} pasos, Euler hacia atrás). Condiciones iniciales: capacitores a 0 V e inductores a 0 A.
+    </p>
+
+    <label for="tr-series" class="form-label small fw-semibold mb-1">Graficar</label>
+    <select id="tr-series" class="form-select form-select-sm mb-2">${options}</select>
+    ${chartAvailable
+      ? '<div class="tr-chart-box"><canvas id="tr-chart" aria-label="Gráfica del transitorio"></canvas></div>'
+      : `<div class="alert alert-warning py-2 small">
+           No se pudo cargar Chart.js (revisa la conexión a Internet), así que no hay gráfica.
+           La tabla de abajo sí se calcula.
+         </div>`}
+
+    <h3 class="h6 text-uppercase text-body-secondary mt-3">Valores inicial y final</h3>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr><th>Magnitud</th><th class="text-end">En t = 0</th><th class="text-end">En t = ${formatValue(time[last], 's')}</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <p class="small text-body-secondary mt-2 mb-0">
+      Corriente positiva: circula de n1 a n2 por dentro del componente.
+    </p>`;
+
+  if (!chartAvailable) return;
+  const select = container.querySelector('#tr-series');
+  const canvas = container.querySelector('#tr-chart');
+  const draw = () => drawChart(canvas, time, series[Number(select.value)]);
+  select.addEventListener('change', draw);
+  draw();
+}
+
+/** Dibuja una curva v(t) o i(t). El eje X es el tiempo, con unidades SI (ms, µs...). */
+function drawChart(canvas, time, serie) {
+  currentChart?.destroy();
+  currentChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      datasets: [{
+        label: serie.label,
+        data: time.map((t, k) => ({ x: t, y: serie.values[k] })),
+        borderColor: '#0d6efd',
+        borderWidth: 2,
+        pointRadius: 0, // son miles de puntos: se ve como una línea continua
+      }],
+    },
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      parsing: false, // los datos ya vienen como {x, y}
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      scales: {
+        x: {
+          type: 'linear',
+          title: { display: true, text: 'Tiempo' },
+          ticks: { callback: (t) => formatValue(t, 's', 3) },
+        },
+        y: {
+          title: { display: true, text: serie.unit === 'V' ? 'Voltaje' : 'Corriente' },
+          ticks: { callback: (v) => formatValue(v, serie.unit, 3) },
+        },
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => `t = ${formatValue(items[0].parsed.x, 's')}`,
+            label: (item) => `${serie.label}: ${formatValue(item.parsed.y, serie.unit)}`,
+          },
+        },
+      },
+    },
+  });
 }
 
 export function renderError(container, error) {

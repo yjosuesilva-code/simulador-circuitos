@@ -1,0 +1,21 @@
+{
+  "name": "Carga de un RC (transitorio)",
+  "description": "Fuente DC de 12 V con R1 = 1 kΩ y C1 = 1 µF (τ = RC = 1 ms). Esperado: v_C(t) = 12·(1 − e^(−t/τ)); en t = 1 ms vale 7.585 V y tiende a 12 V. Usa la pestaña Transitorio con tiempo final 5m.",
+  "components": [
+    { "id": "V1", "type": "V", "value": 12, "x": 100, "y": 200, "rotation": 90 },
+    { "id": "R1", "type": "R", "value": 1000, "x": 200, "y": 120, "rotation": 0 },
+    { "id": "C1", "type": "C", "value": 1e-06, "x": 300, "y": 200, "rotation": 90 },
+    { "id": "GND1", "type": "GND", "x": 200, "y": 300, "rotation": 0 }
+  ],
+  "wires": [
+    { "id": "W1", "from": {"x": 100, "y": 160}, "to": {"x": 100, "y": 120} },
+    { "id": "W2", "from": {"x": 100, "y": 120}, "to": {"x": 160, "y": 120} },
+    { "id": "W3", "from": {"x": 240, "y": 120}, "to": {"x": 300, "y": 120} },
+    { "id": "W4", "from": {"x": 300, "y": 120}, "to": {"x": 300, "y": 160} },
+    { "id": "W5", "from": {"x": 100, "y": 240}, "to": {"x": 100, "y": 280} },
+    { "id": "W6", "from": {"x": 100, "y": 280}, "to": {"x": 200, "y": 280} },
+    { "id": "W7", "from": {"x": 200, "y": 280}, "to": {"x": 300, "y": 280} },
+    { "id": "W8", "from": {"x": 300, "y": 240}, "to": {"x": 300, "y": 280} },
+    { "id": "W9", "from": {"x": 200, "y": 280}, "to": {"x": 200, "y": 300} }
+  ]
+}
