@@ -10,78 +10,44 @@
 <body class="bg-body-tertiary">
 
   <nav class="navbar bg-dark" data-bs-theme="dark">
-    <div class="container-fluid">
-      <span class="navbar-brand mb-0 h1">⚡ Simulador de Circuitos</span>
+    <div class="container-fluid gap-2">
+      <span class="navbar-brand mb-0 h1 me-0">⚡ Simulador de Circuitos</span>
 
-<div class="d-flex flex-wrap align-items-center gap-2">
+      <!-- Acciones de archivo: en el teléfono pasan a una segunda fila -->
+      <div class="app-actions d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-outline-light btn-sm" id="btn-new" disabled>Nuevo</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btn-save" disabled>Guardar</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btn-load" disabled>Cargar</button>
+        <input type="file" id="file-input" accept=".json,application/json" hidden>
 
-  <button type="button"
-          class="btn btn-outline-light btn-sm"
-          id="btn-new" disabled>
-    Nuevo
-  </button>
+        <select id="example-select" class="form-select form-select-sm example-select" aria-label="Ejemplos">
+          <option value="">Seleccionar ejemplo</option>
+          <optgroup label="Corriente continua (DC)">
+            <option value="examples/divisor-voltaje.json">Divisor de voltaje</option>
+            <option value="examples/resistencias-serie.json">Resistencias en serie</option>
+            <option value="examples/resistencias-paralelo.json">Resistencias en paralelo</option>
+            <option value="examples/circuito-mixto.json">Circuito mixto</option>
+            <option value="examples/puente-wheatstone.json">Puente de Wheatstone</option>
+          </optgroup>
+          <optgroup label="Corriente alterna (AC)">
+            <option value="examples/filtro-rc-ac.json">Filtro RC pasa bajos</option>
+            <option value="examples/filtro-rc-pasa-altos.json">Filtro RC pasa altos</option>
+            <option value="examples/circuito-rl.json">Circuito RL</option>
+            <option value="examples/circuito-rlc.json">Circuito RLC</option>
+          </optgroup>
+        </select>
+      </div>
 
-  <button type="button"
-          class="btn btn-outline-light btn-sm"
-          id="btn-save" disabled>
-    Guardar
-  </button>
-
-  <button type="button"
-          class="btn btn-outline-light btn-sm"
-          id="btn-load" disabled>
-    Cargar
-  </button>
-
-  <input type="file"
-         id="file-input"
-         accept=".json,application/json"
-         hidden>
-
- 
-<select id="example-select" class="form-select form-select-sm">
-  <option value="">Seleccionar ejemplo</option>
-
-  <optgroup label="Corriente continua (DC)">
-    <option value="examples/divisor-voltaje.json">Divisor de voltaje</option>
-    <option value="examples/resistencias-serie.json">Resistencias en serie</option>
-    <option value="examples/resistencias-paralelo.json">Resistencias en paralelo</option>
-    <option value="examples/circuito-mixto.json">Circuito mixto</option>
-    <option value="examples/puente-wheatstone.json">Puente de Wheatstone</option>
-  </optgroup>
-
-  <optgroup label="Corriente alterna (AC)">
-    <option value="examples/filtro-rc-ac.json">Filtro RC pasa bajos</option>
-    <option value="examples/filtro-rc-pasa-altos.json">Filtro RC pasa altos</option>
-    <option value="examples/circuito-rl.json">Circuito RL</option>
-    <option value="examples/circuito-rlc.json">Circuito RLC</option>
-  </optgroup>
-</select>
-
-
-    <option value="">Seleccionar ejemplo</option>
-
-    <option value="examples/divisor-voltaje.json">
-      Divisor de voltaje
-    </option>
-
-    <option value="examples/filtro-rc-ac.json">
-      Filtro RC (AC)
-    </option>
-
-  </select>
-
-</div>
-
-      <span class="navbar-text small" id="circuit-name">Cargando…</span>
+      <span class="navbar-text small text-truncate circuit-name" id="circuit-name">Cargando…</span>
     </div>
   </nav>
 
   <main class="container-fluid py-3">
-    <div class="row g-3">
+    <!-- Distribución por áreas (css/styles.css, .app-layout): cambia según el ancho de la pantalla -->
+    <div class="app-layout">
 
-      <!-- Barra de componentes: arrastrar al lienzo o hacer clic -->
-      <aside class="col-12 col-lg-2">
+      <!-- Barra de componentes: arrastrar al lienzo o tocar para agregar -->
+      <aside class="area-tools">
         <div class="card shadow-sm">
           <div class="card-header fw-semibold">Componentes</div>
           <div class="list-group list-group-flush" id="toolbar">
@@ -93,15 +59,25 @@
             <button class="list-group-item list-group-item-action toolbar-item" data-type="I">Fuente de corriente</button>
             <button class="list-group-item list-group-item-action toolbar-item" data-type="GND">Tierra</button>
           </div>
+          <!-- Se muestra una ayuda u otra según el dispositivo (mouse o pantalla táctil) -->
           <div class="card-footer small text-body-secondary">
-            Arrastra un componente al lienzo.<br>
-            Arrastra desde un terminal para trazar un cable.<br>
-            <kbd>R</kbd> rotar · <kbd>Supr</kbd> eliminar · <kbd>Esc</kbd> deseleccionar<br>
-            <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer
+            <span class="hint-pointer">
+              Arrastra un componente al lienzo.<br>
+              Arrastra desde un terminal para trazar un cable.<br>
+              <kbd>R</kbd> rotar · <kbd>Supr</kbd> eliminar · <kbd>Esc</kbd> deseleccionar<br>
+              <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer
+            </span>
+            <span class="hint-touch">
+              Toca un componente para agregarlo o arrástralo al lienzo.
+              Desliza desde un punto azul para trazar un cable.
+            </span>
           </div>
         </div>
-        
-<div class="card shadow-sm mt-3" id="properties-panel">
+      </aside>
+
+      <!-- Propiedades del componente seleccionado -->
+      <div class="area-props">
+<div class="card shadow-sm" id="properties-panel">
   <div class="card-header fw-semibold">
     Propiedades
   </div>
@@ -150,22 +126,20 @@
     </form>
   </div>
 </div>
-
-
-      </aside>
+      </div>
 
       <!-- Lienzo del circuito -->
-      <section class="col-12 col-lg-6">
-        <div class="card shadow-sm h-100">
-          <div class="card-header d-flex justify-content-between align-items-center">
+      <section class="area-canvas">
+        <div class="card shadow-sm">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <span class="fw-semibold">Circuito</span>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
               <div class="btn-group btn-group-sm" role="group" aria-label="Historial">
                 <button class="btn btn-outline-secondary" id="btn-undo" disabled title="Deshacer (Ctrl+Z)">↶</button>
                 <button class="btn btn-outline-secondary" id="btn-redo" disabled title="Rehacer (Ctrl+Y)">↷</button>
               </div>
-              <button class="btn btn-outline-secondary btn-sm" id="btn-rotate" disabled title="Rotar (R)">⟳ Rotar</button>
-              <button class="btn btn-outline-danger btn-sm" id="btn-delete" disabled title="Eliminar (Supr)">✕ Eliminar</button>
+              <button class="btn btn-outline-secondary btn-sm" id="btn-rotate" disabled title="Rotar (R)" aria-label="Rotar">⟳<span class="d-none d-sm-inline"> Rotar</span></button>
+              <button class="btn btn-outline-danger btn-sm" id="btn-delete" disabled title="Eliminar (Supr)" aria-label="Eliminar">✕<span class="d-none d-sm-inline"> Eliminar</span></button>
               <button class="btn btn-primary btn-sm" id="btn-simulate" disabled>▶ Simular DC</button>
             </div>
           </div>
@@ -177,8 +151,8 @@
       </section>
 
       <!-- Resultados -->
-      <section class="col-12 col-lg-4">
-        <div class="card shadow-sm h-100">
+      <section class="area-results">
+        <div class="card shadow-sm">
           <div class="card-header">
             <!-- Pestañas de análisis (ui/analysis-panel.js) -->
             <ul class="nav nav-tabs card-header-tabs" id="analysis-tabs" role="tablist">

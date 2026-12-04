@@ -1,3 +1,110 @@
+/* ===== Distribución de la página =====
+   Teléfono: una sola columna en el orden de uso (componentes, lienzo, propiedades, resultados).
+   Tableta: lienzo a todo el ancho; propiedades y resultados lado a lado.
+   Computador: tres columnas, con propiedades debajo de los componentes. */
+
+.app-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "tools"
+    "canvas"
+    "props"
+    "results";
+}
+
+.area-tools   { grid-area: tools; }
+.area-canvas  { grid-area: canvas; }
+.area-props   { grid-area: props; }
+.area-results { grid-area: results; }
+
+@media (min-width: 768px) {
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas:
+      "tools  tools"
+      "canvas canvas"
+      "props  results";
+    align-items: start;
+  }
+}
+
+@media (min-width: 992px) {
+  .app-layout {
+    grid-template-columns: minmax(190px, 2fr) minmax(0, 6fr) minmax(300px, 4fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "tools canvas results"
+      "props canvas results";
+  }
+}
+
+/* ===== Barra superior ===== */
+
+.example-select {
+  width: auto;
+  min-width: 11rem;
+  max-width: 16rem;
+}
+
+.circuit-name {
+  max-width: 22rem;
+}
+
+@media (max-width: 575.98px) {
+  /* En el teléfono el selector ocupa lo que queda de la fila de botones */
+  .app-actions {
+    width: 100%;
+  }
+
+  .example-select {
+    flex: 1 1 8rem;
+    max-width: none;
+  }
+
+  .circuit-name {
+    max-width: 100%;
+  }
+}
+
+/* ===== Barra de componentes ===== */
+
+/* Antes de las tres columnas, los componentes van en una cuadrícula compacta
+   para que el lienzo quede a la vista sin desplazarse. */
+@media (max-width: 991.98px) {
+  #toolbar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+
+  #toolbar .toolbar-item {
+    text-align: center;
+    padding: 0.6rem 0.5rem;
+    border-width: 0 1px 1px 0;
+  }
+}
+
+/* Ayuda según el dispositivo: teclado y mouse, o pantalla táctil */
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .hint-pointer {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
+  }
+}
+
+/* Las tablas de resultados se desplazan dentro de su tarjeta si no caben */
+#results {
+  overflow-x: auto;
+}
+
 /* ===== Lienzo del circuito ===== */
 
 .circuit-canvas {
@@ -7,7 +114,6 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 360px;
   background: #fff;
   border-bottom-left-radius: var(--bs-card-inner-border-radius);
   border-bottom-right-radius: var(--bs-card-inner-border-radius);
@@ -66,6 +172,15 @@
 .terminal:hover {
   opacity: 1 !important;
   fill: #0d6efd;
+}
+
+/* En pantallas táctiles no existe "pasar el mouse": los puntos se ven siempre
+   y son más grandes para poder tocarlos con el dedo (r en unidades del lienzo). */
+@media (hover: none) and (pointer: coarse) {
+  .terminal {
+    opacity: 0.7;
+    r: 9px;
+  }
 }
 
 /* Terminal sin conectar: siempre visible en rojo */
