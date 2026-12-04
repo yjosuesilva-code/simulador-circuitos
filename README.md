@@ -34,7 +34,8 @@ HTML · CSS · JavaScript (ES Modules) · SVG · Bootstrap 5 · Chart.js
 - Los terminales **rojos** están sin conectar.
 - Un cable que termina en medio de otro (forma de T) se conecta; dos cables que solo se cruzan (forma de X) no.
 - Un componente no se puede soltar encima de otro: se marca en rojo y vuelve a su lugar.
-- Para simular, elige la pestaña **DC** o **AC** (con su frecuencia) y pulsa **▶ Simular**.
+- Para simular, elige la pestaña **DC**, **AC** (con su frecuencia) o **Transitorio** (con tiempo final y Δt) y pulsa **▶ Simular**.
+- Otros circuitos de `examples/`: `index.html?ejemplo=rc-transitorio` (o `rl-transitorio`, `filtro-rc-ac`).
 
 ## Documentación
 
@@ -47,4 +48,4 @@ HTML · CSS · JavaScript (ES Modules) · SVG · Bootstrap 5 · Chart.js
 | Yilver Silva | Editor visual |
 | _por definir_ | Modelo y netlist |
 | Javier | Motor DC y AC |
-| _por definir_ | Transitorio y resultados |
+| Brayan | Transitorio y resultados |
