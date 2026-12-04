@@ -65,11 +65,13 @@
               Arrastra un componente al lienzo.<br>
               Arrastra desde un terminal para trazar un cable.<br>
               <kbd>R</kbd> rotar · <kbd>Supr</kbd> eliminar · <kbd>Esc</kbd> deseleccionar<br>
-              <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer
+              <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer<br>
+              Rueda del mouse: zoom · arrastra el fondo para moverte · <kbd>0</kbd> ver todo
             </span>
             <span class="hint-touch">
               Toca un componente para agregarlo o arrástralo al lienzo.
               Desliza desde un punto azul para trazar un cable.
+              Pellizca con dos dedos para hacer zoom y arrastra el fondo para moverte.
             </span>
           </div>
         </div>
@@ -137,6 +139,12 @@
               <div class="btn-group btn-group-sm" role="group" aria-label="Historial">
                 <button class="btn btn-outline-secondary" id="btn-undo" disabled title="Deshacer (Ctrl+Z)">↶</button>
                 <button class="btn btn-outline-secondary" id="btn-redo" disabled title="Rehacer (Ctrl+Y)">↷</button>
+              </div>
+              <!-- Lupa: alejar, ver todo el circuito (muestra el % de zoom) y acercar -->
+              <div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
+                <button class="btn btn-outline-secondary" id="btn-zoom-out" title="Alejar (−)" aria-label="Alejar">−</button>
+                <button class="btn btn-outline-secondary zoom-level" id="btn-zoom-fit" title="Ver todo el circuito (0)">🔍 <span id="zoom-level">100 %</span></button>
+                <button class="btn btn-outline-secondary" id="btn-zoom-in" title="Acercar (+)" aria-label="Acercar">+</button>
               </div>
               <button class="btn btn-outline-secondary btn-sm" id="btn-rotate" disabled title="Rotar (R)" aria-label="Rotar">⟳<span class="d-none d-sm-inline"> Rotar</span></button>
               <button class="btn btn-outline-danger btn-sm" id="btn-delete" disabled title="Eliminar (Supr)" aria-label="Eliminar">✕<span class="d-none d-sm-inline"> Eliminar</span></button>

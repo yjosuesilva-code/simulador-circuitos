@@ -114,9 +114,29 @@
   display: block;
   width: 100%;
   height: auto;
-  background: #fff;
+  aspect-ratio: 3 / 2;
+  /* Fuera de la hoja de dibujo (al alejar mucho) se ve gris */
+  background: #e9ecef;
   border-bottom-left-radius: var(--bs-card-inner-border-radius);
   border-bottom-right-radius: var(--bs-card-inner-border-radius);
+}
+
+.sheet {
+  fill: #fff;
+}
+
+/* El fondo se arrastra para mover la vista */
+.grid-background {
+  cursor: grab;
+}
+
+.circuit-canvas:active .grid-background {
+  cursor: grabbing;
+}
+
+.zoom-level {
+  min-width: 5.2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .grid-dot {

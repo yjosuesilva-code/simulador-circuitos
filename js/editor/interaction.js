@@ -12,12 +12,14 @@
  *   terminal / punto de conexión → trazar un cable (arrastrando hasta el destino)
  *   componente                   → seleccionar y mover
  *   cable                        → seleccionar
- *   zona vacía                   → quitar la selección
+ *   zona vacía                   → quitar la selección y, si se arrastra, mover la vista
+ *   dos dedos                    → pellizcar para zoom (rueda del mouse en computador)
  *
  * Atajos: R = rotar · Supr/Retroceso = eliminar · Esc = quitar selección o cancelar cable
- *         Ctrl+Z = deshacer · Ctrl+Y o Ctrl+Shift+Z = rehacer
+ *         Ctrl+Z = deshacer · Ctrl+Y o Ctrl+Shift+Z = rehacer · + / − = zoom · 0 = ver todo
  */
 import { GRID_SIZE, HALF_LENGTH } from './geometry.js';
+import { SHEET_WIDTH, SHEET_HEIGHT } from './canvas.js';
 
 /** Ajusta un valor a la línea de cuadrícula más cercana. */
 const snap = (value) => Math.round(value / GRID_SIZE) * GRID_SIZE;
@@ -27,6 +29,9 @@ const EDGE_MARGIN = HALF_LENGTH;
 
 /** Píxeles que puede moverse el dedo en un toque sin que se convierta en arrastre. */
 const TAP_TOLERANCE = 8;
+
+/** Cuánto acerca o aleja cada clic en los botones de lupa (o las teclas + y −). */
+const ZOOM_STEP = 1.25;
 
 /**
  * Si el foco está en un campo de texto (p. ej. la frecuencia AC), se lo quita.
@@ -130,10 +135,23 @@ export class EditorController {
 
   bindCanvasEvents() {
     const svg = this.canvas.svg;
+    /** Punteros apoyados sobre el lienzo (mouse o dedos): id → posición en pantalla. */
+    this.pointers = new Map();
 
     svg.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return; // solo botón principal
       releaseTextFocus();
+      this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+
+      // Segundo dedo: lo que se estuviera haciendo se cancela y empieza el pellizco (zoom).
+      if (this.pointers.size === 2) {
+        this.cancelDrag();
+        this.startPinch();
+        return;
+      }
+      if (this.pointers.size > 2) return;
 
       const terminal = event.target.closest('.terminal');
       const componentEl = event.target.closest('.layer-components .component');
@@ -144,32 +162,83 @@ export class EditorController {
       } else if (componentEl) {
         this.startMove(componentEl.dataset.id, event);
       } else if (wireEl) {
-        this.select(wireEl.dataset.id);
-        return; // los cables se seleccionan pero no se arrastran (paso 3)
+        this.select(wireEl.dataset.id); // los cables se seleccionan pero no se arrastran
       } else {
-        this.select(null); // clic en zona vacía
-        return;
+        // Zona vacía: deselecciona y, si se arrastra, mueve la vista (como una mano).
+        this.select(null);
+        this.drag = { mode: 'pan', last: { x: event.clientX, y: event.clientY } };
       }
-
-      // Captura: los siguientes eventos llegan al SVG aunque el puntero salga de él.
-      svg.setPointerCapture(event.pointerId);
-      event.preventDefault();
     });
 
     svg.addEventListener('pointermove', (event) => {
+      if (this.pointers.has(event.pointerId)) {
+        this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      }
+      if (this.drag?.mode === 'pinch') { this.continuePinch(); return; }
+      if (this.drag?.mode === 'pan') { this.continuePan(event); return; }
+
       const point = this.canvas.toSvgPoint(event.clientX, event.clientY);
       if (this.drag?.mode === 'move') this.continueMove(point);
       else if (this.drag?.mode === 'wire') this.continueWire(point);
     });
 
-    svg.addEventListener('pointerup', (event) => {
-      if (this.drag?.mode === 'wire') this.finishWire();
-      if (this.drag?.mode === 'move') this.finishMove();
+    const release = (event) => {
+      this.pointers.delete(event.pointerId);
       if (svg.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
-    });
+      if (event.type === 'pointercancel') { this.cancelDrag(); return; }
 
-    svg.addEventListener('pointercancel', () => this.cancelDrag());
+      if (this.drag?.mode === 'wire') this.finishWire();
+      else if (this.drag?.mode === 'move') this.finishMove();
+      else if (this.drag?.mode === 'pan' || this.drag?.mode === 'pinch') this.drag = null;
+    };
+    svg.addEventListener('pointerup', release);
+    svg.addEventListener('pointercancel', release);
+
+    // Rueda del mouse (o pellizco en el touchpad): zoom centrado en el cursor.
+    svg.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.0015);
+      this.canvas.zoomAt(factor, this.canvas.toSvgPoint(event.clientX, event.clientY));
+    }, { passive: false });
   }
+
+  // --- Mover la vista y zoom ---
+
+  continuePan(event) {
+    const k = this.canvas.unitsPerPixel();
+    this.canvas.panBy(-(event.clientX - this.drag.last.x) * k, -(event.clientY - this.drag.last.y) * k);
+    this.drag.last = { x: event.clientX, y: event.clientY };
+  }
+
+  /** Distancia entre los dos dedos y punto medio, en píxeles de pantalla. */
+  pinchGeometry() {
+    const [a, b] = [...this.pointers.values()];
+    return { distance: Math.hypot(a.x - b.x, a.y - b.y), middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  }
+
+  startPinch() {
+    this.drag = { mode: 'pinch', ...this.pinchGeometry() };
+  }
+
+  continuePinch() {
+    if (this.pointers.size < 2) return;
+    const { distance, middle } = this.pinchGeometry();
+    // Separar los dedos acerca; además, mover los dos dedos juntos desplaza la vista.
+    const k = this.canvas.unitsPerPixel();
+    this.canvas.panBy(-(middle.x - this.drag.middle.x) * k, -(middle.y - this.drag.middle.y) * k);
+    if (this.drag.distance > 0) {
+      this.canvas.zoomAt(distance / this.drag.distance, this.canvas.toSvgPoint(middle.x, middle.y));
+    }
+    this.drag.distance = distance;
+    this.drag.middle = middle;
+  }
+
+  zoomIn() { this.canvas.zoomAt(ZOOM_STEP); }
+
+  zoomOut() { this.canvas.zoomAt(1 / ZOOM_STEP); }
+
+  /** Muestra el circuito completo. */
+  fitView() { this.canvas.fitToContent(this.circuit.toModel()); }
 
   /** Cancela cualquier arrastre en curso. Si se estaba moviendo un componente, vuelve a su lugar. */
   cancelDrag() {
@@ -305,10 +374,10 @@ export class EditorController {
     this.select(component.id);
   }
 
-  /** Lugar libre más cercano al centro del lienzo (para el clic simple en la barra). */
+  /** Lugar libre más cercano al centro de lo que se ve (para el toque o clic simple en la barra). */
   freeSpot(type) {
-    const { width, height } = this.canvas.svg.viewBox.baseVal;
-    return this.nearestFreeSpot(type, { x: snap(width / 2), y: snap(height / 2) });
+    const center = this.canvas.viewCenter(); // centro de lo que se está viendo
+    return this.nearestFreeSpot(type, { x: snap(center.x), y: snap(center.y) });
   }
 
   /**
@@ -336,10 +405,9 @@ export class EditorController {
 
   /** Limita un punto al área del lienzo, dejando `margin` px libres en el borde. */
   clampToCanvas({ x, y }, margin = EDGE_MARGIN) {
-    const { width, height } = this.canvas.svg.viewBox.baseVal;
     return {
-      x: Math.min(Math.max(x, margin), width - margin),
-      y: Math.min(Math.max(y, margin), height - margin),
+      x: Math.min(Math.max(x, margin), SHEET_WIDTH - margin),
+      y: Math.min(Math.max(y, margin), SHEET_HEIGHT - margin),
     };
   }
 
@@ -356,6 +424,11 @@ export class EditorController {
         else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); this.redo(); }
         return;
       }
+      // Zoom con el teclado: + acerca, − aleja, 0 muestra todo el circuito.
+      if (event.key === '+' || event.key === '=') { this.zoomIn(); return; }
+      if (event.key === '-') { this.zoomOut(); return; }
+      if (event.key === '0') { this.fitView(); return; }
+
       if (event.key === 'Escape' && this.drag) {
         this.cancelDrag(); // cancelar el cable o el movimiento en curso
         return;
