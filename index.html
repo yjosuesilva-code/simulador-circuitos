@@ -67,11 +67,11 @@
       <section class="col-12 col-lg-4">
         <div class="card shadow-sm h-100">
           <div class="card-header">
-            <!-- Pestañas de análisis (ui/analysis-panel.js). P4: habilitar Transitorio. -->
+            <!-- Pestañas de análisis (ui/analysis-panel.js) -->
             <ul class="nav nav-tabs card-header-tabs" id="analysis-tabs" role="tablist">
               <li class="nav-item"><button class="nav-link active" data-mode="dc" role="tab">DC</button></li>
               <li class="nav-item"><button class="nav-link" data-mode="ac" role="tab">AC</button></li>
-              <li class="nav-item"><button class="nav-link" data-mode="transient" role="tab" disabled title="Pendiente (P4)">Transitorio</button></li>
+              <li class="nav-item"><button class="nav-link" data-mode="transient" role="tab">Transitorio</button></li>
             </ul>
           </div>
           <!-- Opciones de cada análisis: solo se ve el bloque del modo activo -->
@@ -86,6 +86,28 @@
               </div>
               <div id="ac-frequency-help" class="form-text">Acepta prefijos: 1k = 1000 Hz.</div>
             </div>
+            <div data-options="transient" class="px-3 pt-3" hidden>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label for="tr-tfinal" class="form-label small fw-semibold mb-1">Tiempo final</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" class="form-control font-monospace" id="tr-tfinal" value="5m" inputmode="decimal">
+                    <span class="input-group-text">s</span>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label for="tr-dt" class="form-label small fw-semibold mb-1">Paso Δt</label>
+                  <div class="input-group input-group-sm">
+                    <input type="text" class="form-control font-monospace" id="tr-dt" value="1u" inputmode="decimal">
+                    <span class="input-group-text">s</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-text">
+                Acepta prefijos: 5m = 5 ms, 1u = 1 µs. Conviene un tiempo final de unas 5 constantes
+                de tiempo (τ = R·C o L/R) y un Δt que sea una milésima de τ.
+              </div>
+            </div>
           </div>
           <div class="card-body" id="results">
             <p class="text-body-secondary mb-0">Pulsa <strong>Simular DC</strong> para ver los resultados.</p>
@@ -96,7 +118,9 @@
     </div>
   </main>
 
-  <!-- type="module" permite usar import/export entre archivos (requiere Live Server) -->
+  <!-- Chart.js (gráficas del transitorio), versión fija -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <!-- type="module" permite usar import/export entre archivos (requiere un servidor local) -->
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
