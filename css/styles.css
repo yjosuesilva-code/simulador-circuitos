@@ -146,11 +146,3 @@
   fill: #495057;
   user-select: none;
 }
-
-/* ===== Gráfica del transitorio ===== */
-
-/* Chart.js necesita un contenedor con altura propia (position: relative) para ajustar el canvas */
-.tr-chart-box {
-  position: relative;
-  height: 280px;
-}
